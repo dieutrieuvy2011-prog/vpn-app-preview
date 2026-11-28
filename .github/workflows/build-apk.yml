@@ -1,0 +1,35 @@
+name: Build Secure VPN APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'vpn_app/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android project
+        working-directory: vpn_app
+        run: flutter create --platforms=android .
+
+      - name: Get dependencies
+        working-directory: vpn_app
+        run: flutter pub get
+
+      - name: Build APK
+        working-directory: vpn_app
+        run: flutter build apk --debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Secure-VPN-APK
+          path: vpn_app/build/app/outputs/flutter-apk/app-debug.apk
